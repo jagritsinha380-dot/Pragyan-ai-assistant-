@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0B1020" />
+  <title>Pragyan AI — पर्सनल असिस्टेंट</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <style>
+    :root {
+      --bg: #070B16;
+      --surface: rgba(18, 25, 48, 0.82);
+      --surface-light: rgba(30, 41, 74, 0.72);
+      --border: rgba(125, 211, 252, 0.18);
+      --accent: #38BDF8;
+      --accent-2: #818CF8;
+      --accent-3: #34D399;
+      --text: #F1F5F9;
+      --muted: #94A3B8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 20% 0%, rgba(56, 189, 248, 0.16), transparent 42%),
+        radial-gradient(circle at 85% 15%, rgba(129, 140, 248, 0.16), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(7, 11, 22, 0.78);
+      backdrop-filter: blur(14px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand img {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.35);
+    }
+    .brand h1 { font-size: 16px; font-weight: 700; letter-spacing: 0.2px; }
+    .brand p { font-size: 11px; color: var(--accent-3); display: flex; align-items: center; gap: 5px; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent-3); display: inline-block; }
+    .icon-btn {
+      background: var(--surface-light);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      font-size: 16px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      max-width: 720px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 12px 14px 140px;
+      gap: 12px;
+    }
+    .orb-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px 14px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .orb {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, var(--accent), var(--accent-2), var(--accent-3), var(--accent));
+      padding: 4px;
+      box-shadow: 0 0 32px rgba(56, 189, 248, 0.38);
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+    .orb.listening {
+      animation: pulse 1.2s infinite ease-in-out;
+      box-shadow: 0 0 44px rgba(52, 211, 153, 0.65);
+    }
+    .orb-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: #0B1020;
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+    .orb-status { font-size: 13px; color: var(--muted); }
+    .chips {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip {
+      white-space: nowrap;
+      padding: 8px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .chip:active { transform: scale(0.96); background: var(--surface-light); }
+    #chat {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .msg {
+      max-width: 86%;
+      padding: 11px 14px;
+      border-radius: 16px;
+      line-height: 1.5;
+      font-size: 14px;
+      word-wrap: break-word;
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #2563EB, #4F46E5);
+      border-bottom-right-radius: 4px;
+    }
+    .msg.bot {
+      align-self: flex-start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+    .composer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+      background: rgba(7, 11, 22, 0.92);
+      border-top: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+    }
+    .composer-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .composer input {
+      flex: 1;
+      background: var(--surface-light);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 12px 16px;
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+    .send-btn, .mic-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      font-size: 18px;
+      display: grid;
+      place-items: center;
+      color: white;
+    }
+    .mic-btn { background: linear-gradient(135deg, #0EA5E9, #6366F1); }
+    .send-btn { background: linear-gradient(135deg, #10B981, #0EA5E9); }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      display: none;
+      place-items: center;
+      padding: 16px;
+      z-index: 30;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      background: #0F172A;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .modal h2 { font-size: 17px; }
+    .modal label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 4px; }
+    .modal input, .modal select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #1E293B;
+      color: var(--text);
+      font-size: 13px;
+    }
+    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 6px; }
+    .btn {
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .btn-primary { background: var(--accent); color: #062133; }
+    .btn-ghost { background: #1E293B; color: var(--text); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img src="icon-192.png" alt="Logo" />
+      <div>
+        <h1 id="headerName">Pragyan AI</h1>
+        <p><span class="dot"></span> तैयार हूँ — बोलो या लिखो</p>
+      </div>
+    </div>
+    <button class="icon-btn" id="openSettings" title="सेटिंग्स">⚙️</button>
+  </header>
+
+  <main>
+    <div class="orb-card">
+      <div class="orb" id="voiceOrb" title="बोलने के लिए टैप करें">
+        <div class="orb-inner">🎙️</div>
+      </div>
+      <div class="orb-status" id="orbStatus">माइक दबाओ और हिंदी या इंग्लिश में आदेश दो</div>
+    </div>
+
+    <div class="chips">
+      <button class="chip" data-cmd="समय क्या हुआ है?">🕒 समय बताओ</button>
+      <button class="chip" data-cmd="आज की तारीख क्या है?">📅 आज की तारीख</button>
+      <button class="chip" data-cmd="YouTube खोलो">▶️ YouTube खोलो</button>
+      <button class="chip" data-cmd="WhatsApp खोलो">💬 WhatsApp खोलो</button>
+      <button class="chip" data-cmd="25 * 48">🧮 गणित हल करो</button>
+      <button class="chip" data-cmd="सिखाओ: मेरा लक्ष्य = सॉफ्टवेयर इंजीनियर बनना">🧠 कुछ सिखाओ</button>
+    </div>
+
+    <div id="chat"></div>
+  </main>
+
+  <div class="composer">
+    <div class="composer-inner">
+      <button class="mic-btn" id="micBtn" title="वॉइस इनपुट">🎤</button>
+      <input id="textInput" type="text" placeholder="कुछ भी पूछो या काम बताओ..." autocomplete="off" />
+      <button class="send-btn" id="sendBtn" title="भेजें">➤</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <h2>असिस्टेंट सेटिंग्स</h2>
+      <div>
+        <label>असिस्टेंट का नाम</label>
+        <input id="setName" type="text" placeholder="Pragyan AI" />
+      </div>
+      <div>
+        <label>भाषा</label>
+        <select id="setLang">
+          <option value="hi-IN">हिंदी (hi-IN)</option>
+          <option value="en-IN">English / Hinglish (en-IN)</option>
+        </select>
+      </div>
+      <div>
+        <label>वॉइस रिप्लाई (बोलकर जवाब)</label>
+        <select id="setVoice">
+          <option value="on">चालू (ON)</option>
+          <option value="off">बंद (OFF)</option>
+        </select>
+      </div>
+      <div>
+        <label>Gemini API Key (वैकल्पिक — सिर्फ़ तुम्हारे फोन में सेव होगी)</label>
+        <input id="setApiKey" type="password" placeholder="AIza... (खाली भी छोड़ सकते हो)" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="closeSettings">बंद करें</button>
+        <button class="btn btn-primary" id="saveSettings">सेव करें</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'pragyan_ai_settings_v1';
+    const MEMORY_KEY = 'pragyan_ai_memory_v1';
+
+    let settings = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || {
+      name: 'Pragyan AI',
+      lang: 'hi-IN',
+      voice: 'on',
+      apiKey: ''
+    };
+    let customMemory = JSON.parse(localStorage.getItem(MEMORY_KEY) || '{}');
+
+    const chatEl = document.getElementById('chat');
+    const textInput = document.getElementById('textInput');
+    const orbStatus = document.getElementById('orbStatus');
+    const voiceOrb = document.getElementById('voiceOrb');
+    const headerName = document.getElementById('headerName');
+
+    function applySettings() {
+      headerName.textContent = settings.name;
+      document.title = settings.name + ' — पर्सनल असिस्टेंट';
+    }
+    applySettings();
+
+    function addMsg(text, who = 'bot') {
+      const div = document.createElement('div');
+      div.className = 'msg ' + who;
+      div.textContent = text;
+      chatEl.appendChild(div);
+      window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+      if (who === 'bot' && settings.voice === 'on' && 'speechSynthesis' in window) {
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = settings.lang;
+          window.speechSynthesis.speak(u);
+        } catch (_) {}
+      }
+    }
+
+    function safeCalc(expr) {
+      const cleaned = expr.replace(/[^0-9+\-*/().% ]/g, '').trim();
+      if (!cleaned || !/[0-9]/.test(cleaned) || !/[+\-*/%]/.test(cleaned)) return null;
+      try {
+        const res = Function('"use strict";return (' + cleaned + ')')();
+        if (typeof res === 'number' && Number.isFinite(res)) return res;
+      } catch (_) {}
+      return null;
+    }
+
+    async function wikiSearch(query) {
+      const clean = query.replace(/(wikipedia|विकिपीडिया|क्या है|कौन है|के बारे में बताओ|tell me about|who is|what is)/gi, '').trim();
+      if (!clean) return null;
+      const lang = /[\u0900-\u097F]/.test(clean) ? 'hi' : 'en';
+      try {
+        const url = `https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(clean)}`;
+        const r = await fetch(url);
+        if (!r.ok) return null;
+        const data = await r.json();
+        return data.extract || null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    async function callGemini(prompt) {
+      if (!settings.apiKey) return null;
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(settings.apiKey)}`;
+        const r = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            system_instruction: { parts: [{ text: `तुम्हारा नाम ${settings.name} है। तुम एक स्मार्ट, तेज़ और दोस्ताना पर्सनल AI असिस्टेंट हो। छोटे, साफ़ और मददगार जवाब दो।` }] },
+            contents: [{ parts: [{ text: prompt }] }]
+          })
+        });
+        if (!r.ok) return null;
+        const data = await r.json();
+        return data.candidates?.[0]?.content?.parts?.[0]?.text || null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    async function handleCommand(raw) {
+      const q = raw.trim();
+      if (!q) return;
+      addMsg(q, 'user');
+      const low = q.toLowerCase();
+
+      // Teach memory: सिखाओ: सवाल = जवाब
+      if (q.startsWith('सिखाओ:') || low.startsWith('teach:')) {
+        const body = q.split(':').slice(1).join(':');
+        if (body.includes('=')) {
+          const [k, v] = body.split('=');
+          customMemory[k.trim().toLowerCase()] = v.trim();
+          localStorage.setItem(MEMORY_KEY, JSON.stringify(customMemory));
+          return addMsg(`याद रख लिया! अब "${k.trim()}" पूछने पर मैं "${v.trim()}" बताऊँगा।`);
+        }
+      }
+
+      // Check memory
+      if (customMemory[low]) {
+        return addMsg(customMemory[low]);
+      }
+
+      // Time & Date
+      if (/(समय|time|kitne baje|बजे)/.test(low)) {
+        return addMsg('अभी समय हुआ है: ' + new Date().toLocaleTimeString('hi-IN'));
+      }
+      if (/(तारीख|date|aaj kya din|दिन)/.test(low)) {
+        return addMsg('आज की तारीख है: ' + new Date().toLocaleDateString('hi-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }));
+      }
+
+      // Phone / Web Actions
+      if (/(youtube|यूट्यूब)/.test(low)) {
+        window.open('https://m.youtube.com', '_blank');
+        return addMsg('YouTube खोल रहा हूँ।');
+      }
+      if (/(whatsapp|व्हाट्सएप)/.test(low)) {
+        window.location.href = 'https://wa.me/';
+        return addMsg('WhatsApp खोल रहा हूँ।');
+      }
+      const callMatch = q.match(/(?:call|कॉल|फोन लगाओ)\s*(\+?[0-9]{10,13})/i);
+      if (callMatch) {
+        window.location.href = 'tel:' + callMatch[1];
+        return addMsg(callMatch[1] + ' पर कॉल लगा रहा हूँ।');
+      }
+      if (/(google search|सर्च करो|search)/.test(low)) {
+        const term = q.replace(/(google search|सर्च करो|search)/gi, '').trim();
+        window.open('https://www.google.com/search?q=' + encodeURIComponent(term), '_blank');
+        return addMsg(`Google पर "${term}" खोज रहा हूँ।`);
+      }
+
+      // Math
+      const calc = safeCalc(q);
+      if (calc !== null) {
+        return addMsg(`जवाब: ${calc}`);
+      }
+
+      // Identity
+      if (/(tum kaun|who are you|तुम कौन हो|तुम्हारा नाम)/.test(low)) {
+        return addMsg(`मैं ${settings.name} हूँ — तुम्हारा पर्सनल AI असिस्टेंट।`);
+      }
+
+      // Gemini API if configured
+      if (settings.apiKey) {
+        orbStatus.textContent = 'सोच रहा हूँ...';
+        const reply = await callGemini(q);
+        orbStatus.textContent = 'माइक दबाओ और आदेश दो';
+        if (reply) return addMsg(reply);
+      }
+
+      // Keyless Wikipedia fallback
+      orbStatus.textContent = 'जानकारी खोज रहा हूँ...';
+      const wiki = await wikiSearch(q);
+      orbStatus.textContent = 'माइक दबाओ और आदेश दो';
+      if (wiki) return addMsg(wiki);
+
+      addMsg('यह ऑफ़लाइन कमांड समझ नहीं आया। सेटिंग्स में Gemini API Key जोड़कर मुझसे कोई भी सवाल पूछ सकते हो, या "सिखाओ: सवाल = जवाब" लिखकर नया जवाब सिखा सकते हो।');
+    }
+
+    // Voice recognition
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.continuous = false;
+      recognition.interimResults = false;
+      recognition.onstart = () => {
+        voiceOrb.classList.add('listening');
+        orbStatus.textContent = 'सुन रहा हूँ... बोलो!';
+      };
+      recognition.onend = () => {
+        voiceOrb.classList.remove('listening');
+        orbStatus.textContent = 'माइक दबाओ और हिंदी या इंग्लिश में आदेश दो';
+      };
+      recognition.onresult = (e) => {
+        const transcript = e.results[0][0].transcript;
+        handleCommand(transcript);
+      };
+      recognition.onerror = () => {
+        orbStatus.textContent = 'माइक परमिशन जांचें या लिखकर आदेश दें।';
+      };
+    }
+
+    function startVoice() {
+      if (!recognition) {
+        return addMsg('इस ब्राउज़र में वॉइस इनपुट उपलब्ध नहीं है। Chrome या Android Native App का उपयोग करें।');
+      }
+      recognition.lang = settings.lang;
+      recognition.start();
+    }
+
+    voiceOrb.addEventListener('click', startVoice);
+    document.getElementById('micBtn').addEventListener('click', startVoice);
+    document.getElementById('sendBtn').addEventListener('click', () => {
+      handleCommand(textInput.value);
+      textInput.value = '';
+    });
+    textInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        handleCommand(textInput.value);
+        textInput.value = '';
+      }
+    });
+    document.querySelectorAll('.chip').forEach((btn) => {
+      btn.addEventListener('click', () => handleCommand(btn.dataset.cmd));
+    });
+
+    // Settings Modal
+    const modal = document.getElementById('settingsModal');
+    document.getElementById('openSettings').addEventListener('click', () => {
+      document.getElementById('setName').value = settings.name;
+      document.getElementById('setLang').value = settings.lang;
+      document.getElementById('setVoice').value = settings.voice;
+      document.getElementById('setApiKey').value = settings.apiKey;
+      modal.classList.add('open');
+    });
+    document.getElementById('closeSettings').addEventListener('click', () => modal.classList.remove('open'));
+    document.getElementById('saveSettings').addEventListener('click', () => {
+      settings = {
+        name: document.getElementById('setName').value.trim() || 'Pragyan AI',
+        lang: document.getElementById('setLang').value,
+        voice: document.getElementById('setVoice').value,
+        apiKey: document.getElementById('setApiKey').value.trim()
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+      applySettings();
+      modal.classList.remove('open');
+      addMsg(`सेटिंग्स सेव हो गईं। अब मेरा नाम ${settings.name} है।`);
+    });
+
+    // Welcome message
+    addMsg(`नमस्ते! मैं ${settings.name} हूँ। माइक दबाओ या नीचे लिखो — मैं समय, तारीख, गणित, कॉल, WhatsApp, YouTube और Wikipedia जानकारी दे सकता हूँ।`);
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>
