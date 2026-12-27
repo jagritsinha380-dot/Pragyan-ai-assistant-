@@ -1,0 +1,21 @@
+{
+  "assistant_name": "Pragyan AI",
+  "assistant_name_hindi": "प्रज्ञान AI",
+  "wake_phrase": "Hey Pragyan",
+  "owner_name": "Ansh",
+  "default_language": "hi-IN",
+  "fallback_language": "en-IN",
+  "voice_reply_enabled": true,
+  "lock_screen_mode": true,
+  "ai_provider": {
+    "mode": "hybrid",
+    "note": "अपनी Gemini या OpenAI API Key कभी सार्वजनिक GitHub पर अपलोड न करें। केवल अपने फोन की Settings या लोकल config में डालें।",
+    "gemini_model": "gemini-2.5-flash",
+    "ollama_model": "qwen2.5:1.5b"
+  },
+  "custom_commands": {
+    "mera naam kya hai": "तुम्हारा नाम Ansh है।",
+    "who are you": "मैं प्रज्ञान AI हूँ, तुम्हारा पर्सनल Android असिस्टेंट।",
+    "tum kaun ho": "मैं प्रज्ञान AI हूँ, तुम्हारा पर्सनल AI असिस्टेंट।"
+  }
+}
